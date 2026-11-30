@@ -1,0 +1,49 @@
+- slug: this-website
+  title: Built and hosted this website on AWS
+  summary: A static site on Amazon S3 and Amazon CloudFront, deployed from GitHub.
+  repo_url: https://github.com/jrb1013/johnrichardbryant.com
+  tags: [Amazon S3, Amazon CloudFront, Amazon Route 53, AWS Certificate Manager, GitHub Actions]
+  body:
+    - >-
+      I host this site as static files in an Amazon S3 bucket, served worldwide through an
+      Amazon CloudFront distribution. A public hosted zone in Amazon Route 53 handles DNS for
+      the domain, and a certificate from AWS Certificate Manager provides HTTPS.
+    - >-
+      A GitHub Actions workflow deploys the site. On every push to the main branch it syncs the
+      built files to the bucket using credentials for an IAM user whose permissions are
+      limited to that bucket. The IAM permissions are standalone JSON policy documents.
+- slug: view-counter
+  title: Built a serverless website view counter
+  summary: A Python Lambda function and Amazon DynamoDB count visits and show the total on this page.
+  tags: [AWS Lambda, Amazon DynamoDB, Amazon CloudWatch, Python, JavaScript]
+  body:
+    - >-
+      The counter is a Python function on AWS Lambda that stores the total in an Amazon DynamoDB
+      table. The page calls the function through a Lambda function URL, and a short JavaScript
+      file shows the result. If the call fails, the page shows a dash and nothing else changes.
+      Amazon CloudWatch collects the function's logs and metrics.
+    - >-
+      The count goes up once per browser session, not once per page load. Refreshing the page
+      or scrolling back to the top does not add a view. Opening the site in a new browser, a
+      private window or a new tab session counts as a new visit.
+- slug: filecloud
+  title: Built a self-hosted cloud storage system
+  summary: FileCloud Community Edition on Amazon EC2, with Amazon S3 for storage.
+  tags: [Amazon EC2, Amazon S3, AWS IAM, Linux, HTTPS]
+  body:
+    - >-
+      I deployed FileCloud Community Edition on an Amazon EC2 instance built from a custom
+      Amazon Machine Image, with key pairs for SSH access. Files are stored in Amazon S3, and
+      an IAM role with JSON policies limits FileCloud to that bucket. I generated a certificate
+      signing request with OpenSSL, set up a custom domain through Cloudflare, and enabled HTTPS.
+      I also compared S3 storage classes, including Amazon S3 Glacier, to keep storage costs down.
+- slug: code-visualizer
+  title: Code Visualizer, a U.S. Naval Academy capstone
+  summary: A browser tool that shows the stack, function calls and memory for students learning to program.
+  repo_url: https://github.com/kevinmckelvey94/Capstone
+  tags: [HTML, CSS, JavaScript, SVG]
+  body:
+    - >-
+      Our group built an interactive tool for Computer Science and Cyber Operations students
+      that draws key programming concepts, including the stack, function calls and memory
+      management. It uses object-oriented JavaScript, SVG graphics, saved files and custom styles.

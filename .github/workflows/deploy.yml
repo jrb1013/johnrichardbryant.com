@@ -1,0 +1,47 @@
+name: Deploy website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run guardrails
+        env:
+          GUARDRAIL_TERMS: ${{ secrets.GUARDRAIL_TERMS }}
+      - name: Sync to S3 (hashed assets first, HTML last)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: us-east-1
+          BUCKET: ${{ secrets.AWS_S3_BUCKET }}
+        run: |
+          set -euo pipefail
+          # Content-hashed CSS and JS: cache for a year.
+          for d in css js; do
+            aws s3 sync "dist/assets/$d" "s3://$BUCKET/assets/$d" --delete --acl public-read \
+              --cache-control "public,max-age=31536000,immutable"
+          done
+          # Everything else except HTML: cache for a day.
+          aws s3 sync dist "s3://$BUCKET" --delete --acl public-read \
+            --exclude "*.html" --exclude "assets/css/*" --exclude "assets/js/*" \
+            --cache-control "public,max-age=86400"
+          # HTML last, always revalidated, so a new page never points at missing assets.
+          aws s3 sync dist "s3://$BUCKET" --acl public-read \
+            --exclude "*" --include "*.html" --cache-control "no-cache"

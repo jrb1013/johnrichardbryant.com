@@ -1,0 +1,54 @@
+certifications:
+  - id: saa
+    name: AWS Certified Solutions Architect – Associate
+    issuer: AWS Training and Certification
+    status: First earned Nov 2023 · recertified Nov 25, 2026
+    expires: 2029-11-25
+    verify_url: https://www.credly.com/badges/83533d5e-a286-4d23-a502-1498e338a21d
+    badge_image: aws-solutions-architect-associate.webp
+    badge_alt: AWS Certified Solutions Architect – Associate badge
+    valid_through: Valid through Nov 25, 2029
+  - id: aif
+    name: AWS Certified AI Practitioner
+    issuer: AWS Training and Certification
+    status: Issued Jul 16, 2025
+    expires: 2028-07-16
+    valid_through: Valid through Jul 16, 2028
+    verify_url: https://www.credly.com/badges/34b94560-4ca9-4852-acb6-562204925202
+    badge_image: aws-ai-practitioner.webp
+    badge_alt: AWS Certified AI Practitioner badge
+  - id: clf
+    name: AWS Certified Cloud Practitioner
+    issuer: AWS Training and Certification
+    status: First earned 2023
+    recertified_by: saa-c03
+    valid_through: Recertified Nov 2026 by Solutions Architect – Associate
+    verify_url: https://www.credly.com/badges/6cde0646-c96d-4f51-a63d-a8bf385c1ce4
+    badge_image: aws-cloud-practitioner.webp
+    badge_alt: AWS Certified Cloud Practitioner badge
+  - id: secplus
+    name: CompTIA Security+ ce
+    issuer: CompTIA
+    status: Issued Sep 12, 2024
+    expires: 2027-09-12
+    valid_through: Valid through Sep 12, 2027
+    verify_url: https://www.credly.com/badges/d74068f2-a025-4f2c-bcfc-a6e77d8f54d2
+    badge_image: comptia-security-plus-ce.webp
+    badge_alt: CompTIA Security+ ce badge
+accreditations:
+  - id: genai-l200
+    name: AWS Generative AI Technical Intermediate (L200)
+    issuer: AWS Worldwide Field Enablement
+    status: Issued Oct 30, 2025
+    valid_through: Issued Oct 30, 2025
+    verify_url: https://www.credly.com/badges/8c3fcff1-f37b-4bd9-b1af-e915a90ec826
+    badge_image: aws-genai-technical-l200.webp
+    badge_alt: AWS Generative AI Technical Intermediate (L200) badge
+  - id: ai-l100
+    name: AWS AI Foundational (L100)
+    issuer: AWS Worldwide Field Enablement
+    status: Issued Aug 20, 2025
+    valid_through: Issued Aug 20, 2025
+    verify_url: https://www.credly.com/badges/29615e08-51b1-456d-b03e-39e1e0cf02f1
+    badge_image: aws-ai-foundational-l100.webp
+    badge_alt: AWS AI Foundational (L100) badge

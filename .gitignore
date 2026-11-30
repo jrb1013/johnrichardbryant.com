@@ -1,0 +1,8 @@
+node_modules/
+dist/
+incoming/
+kiro-site-refresh.zip
+.kiro/
+.DS_Store
+guardrails/local-terms.txt
+docs/baseline.md

@@ -1,0 +1,15 @@
+# Generic guardrail patterns (JavaScript regex, case-insensitive). One per line.
+# Specific sensitive terms are NOT committed: supply them via the GUARDRAIL_TERMS
+# environment variable (GitHub Actions secret) or the git-ignored guardrails/local-terms.txt.
+PMA-\d+
+PEO[ -]\w+
+\.mil\b
+\.sgov\b
+sgov
+SIPR
+JWICS
+clearance
+\bcleared\b
+secret clearance
+top secret
+Training Chief
