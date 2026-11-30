@@ -4,7 +4,7 @@ import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import { Construct } from 'constructs';
-import { ACCOUNT, CERT_ARN, COUNTER_URL_HOST, COUNTER_URL_ORIGIN, FUNCTION_NAME, SITE_BUCKET, SITE_DOMAIN } from './config';
+import { ACCOUNT, CERT_ARN, COUNTER_URL_HOST, FUNCTION_NAME, SITE_BUCKET, SITE_DOMAIN } from './config';
 
 const API_ORIGIN = 'view-counter-function-url';
 const CACHING_DISABLED = '4135ea2d-6df8-44a3-9df3-4b5a84be39ad'; // Managed-CachingDisabled
@@ -27,11 +27,11 @@ export class EdgeStack extends Stack {
     });
     oac.overrideLogicalId('SiteOac');
 
-    // Security headers on every response. connect-src also lists the counter's Lambda URL until
-    // the API moves to same-origin /api/views, then that host is removed.
+    // Security headers on every response. The counter API is same-origin (/api/views), so
+    // connect-src only needs 'self'.
     const csp = [
       "default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:",
-      `connect-src 'self' ${COUNTER_URL_ORIGIN}`, "font-src 'self'", "frame-ancestors 'none'",
+      "connect-src 'self'", "font-src 'self'", "frame-ancestors 'none'",
       "base-uri 'self'", "form-action 'self'", "object-src 'none'", 'upgrade-insecure-requests',
     ].join('; ');
     const headers = new cloudfront.CfnResponseHeadersPolicy(this, 'SiteHeaders', {

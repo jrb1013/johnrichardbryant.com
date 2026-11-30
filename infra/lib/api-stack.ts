@@ -4,7 +4,7 @@ import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import { Construct } from 'constructs';
-import { ACCOUNT, FUNCTION_NAME, LAMBDA_ROLE_NAME, REGION, RESERVED_CONCURRENCY, SITE_DOMAIN, TABLE_NAME } from './config';
+import { ACCOUNT, FUNCTION_NAME, LAMBDA_ROLE_NAME, REGION, RESERVED_CONCURRENCY, TABLE_NAME } from './config';
 
 /** View counter: table, execution role, function and function URL, modeled as they exist today. */
 export class ApiStack extends Stack {
@@ -79,19 +79,10 @@ export class ApiStack extends Stack {
 
     const url = new lambda.CfnUrl(this, 'CounterUrl', {
       targetFunctionArn: fn.attrArn,
-      authType: 'NONE',
-      cors: { allowOrigins: [`https://${SITE_DOMAIN}`], allowCredentials: false },
+      authType: 'AWS_IAM', // only CloudFront (through OAC) can call it; direct requests are rejected
     });
     url.overrideLogicalId('CounterUrl');
     retain(url);
 
-    const perm = new lambda.CfnPermission(this, 'CounterUrlPublic', {
-      functionName: fn.ref,
-      action: 'lambda:InvokeFunctionUrl',
-      principal: '*',
-      functionUrlAuthType: 'NONE',
-    });
-    perm.overrideLogicalId('CounterUrlPublic');
-    retain(perm);
   }
 }
