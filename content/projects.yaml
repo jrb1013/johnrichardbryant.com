@@ -5,8 +5,8 @@
   tags: [Amazon S3, Amazon CloudFront, Amazon Route 53, AWS Certificate Manager, AWS CDK, GitHub Actions]
   diagram:
     file: site-architecture.svg
-    width: 640
-    height: 1054
+    width: 521
+    height: 1109
     alt: "Two flows. Deploy: a developer pushes to main, GitHub Actions builds and scans, assumes an AWS IAM role through OIDC, and uploads to a private, versioned Amazon S3 bucket. Serve: a visitor reaches Amazon Route 53, then Amazon CloudFront with an ACM certificate and security headers, which reads the private bucket through origin access control."
   body:
     - >-
@@ -29,8 +29,8 @@
   tags: [AWS Lambda, Amazon DynamoDB, Amazon CloudFront, Amazon CloudWatch, Python, JavaScript]
   diagram:
     file: view-counter-architecture.svg
-    width: 640
-    height: 664
+    width: 521
+    height: 557
     alt: "The visitor's browser sends one POST per session, then GET requests, to the same-origin path /api/views on Amazon CloudFront. CloudFront calls an IAM-protected Lambda function URL through origin access control. The Python Lambda function updates one item in Amazon DynamoDB atomically and returns the new count."
   body:
     - >-

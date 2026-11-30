@@ -29,7 +29,7 @@ Visitor -> Route 53 -> CloudFront -> S3 bucket (private, reached through origin 
                           +-- /api/* -> Lambda function URL (IAM auth, origin access control) -> DynamoDB
 ```
 
-Diagrams are on the site, in the project write-ups. All AWS resources are defined in `infra/` with the AWS CDK (TypeScript):
+Diagrams are on the site, in the project write-ups. The website and view counter diagrams use the AWS Architecture Icons. Edit the sources in `docs/diagrams/*.drawio` with draw.io, then export SVG with the theme set to light (`drawio -x -f svg --crop -b 0 --svg-theme light -o assets/img/<name>.svg docs/diagrams/<name>.drawio`). The FileCloud diagram is a supplied image. All AWS resources are defined in `infra/` with the AWS CDK (TypeScript):
 
 | Stack | Holds |
 |---|---|
