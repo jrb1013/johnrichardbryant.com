@@ -1,10 +1,14 @@
 import { CfnDeletionPolicy, Stack, StackProps } from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import { Construct } from 'constructs';
-import { ACCOUNT, CERT_ARN, COUNTER_URL_ORIGIN, SITE_BUCKET, SITE_DOMAIN } from './config';
+import { ACCOUNT, CERT_ARN, COUNTER_URL_HOST, COUNTER_URL_ORIGIN, FUNCTION_NAME, SITE_BUCKET, SITE_DOMAIN } from './config';
 
+const API_ORIGIN = 'view-counter-function-url';
+const CACHING_DISABLED = '4135ea2d-6df8-44a3-9df3-4b5a84be39ad'; // Managed-CachingDisabled
+const ALL_VIEWER_EXCEPT_HOST = 'b689b0a8-53d0-40ab-baf2-68738e2966ac'; // Managed-AllViewerExceptHostHeader
 const S3_ORIGIN = `${SITE_BUCKET}.s3.us-east-1.amazonaws.com`;
 
 /** The CloudFront distribution, modeled as it exists today and imported. */
@@ -48,6 +52,17 @@ export class EdgeStack extends Stack {
     });
     headers.overrideLogicalId('SiteHeaders');
 
+    const apiOac = new cloudfront.CfnOriginAccessControl(this, 'ApiOac', {
+      originAccessControlConfig: {
+        name: 'john-richard-bryant.com-lambda-oac',
+        description: 'CloudFront access to the view counter function URL',
+        originAccessControlOriginType: 'lambda',
+        signingBehavior: 'always',
+        signingProtocol: 'sigv4',
+      },
+    });
+    apiOac.overrideLogicalId('ApiOac');
+
     const dist = new cloudfront.CfnDistribution(this, 'Distribution', {
       distributionConfig: {
         enabled: true,
@@ -61,6 +76,27 @@ export class EdgeStack extends Stack {
           domainName: S3_ORIGIN,
           originAccessControlId: oac.attrId,
           s3OriginConfig: { originAccessIdentity: '' },
+        }, {
+          id: API_ORIGIN,
+          domainName: COUNTER_URL_HOST,
+          originAccessControlId: apiOac.attrId,
+          customOriginConfig: {
+            httpPort: 80, httpsPort: 443,
+            originProtocolPolicy: 'https-only',
+            originSslProtocols: ['TLSv1.2'],
+            originReadTimeout: 10,
+          },
+        }],
+        cacheBehaviors: [{
+          pathPattern: '/api/*',
+          targetOriginId: API_ORIGIN,
+          viewerProtocolPolicy: 'https-only',
+          allowedMethods: ['GET', 'HEAD', 'OPTIONS', 'PUT', 'PATCH', 'POST', 'DELETE'],
+          cachedMethods: ['GET', 'HEAD'],
+          compress: true,
+          cachePolicyId: CACHING_DISABLED,
+          originRequestPolicyId: ALL_VIEWER_EXCEPT_HOST,
+          responseHeadersPolicyId: headers.attrId,
         }],
         customErrorResponses: [
           { errorCode: 403, responseCode: 404, responsePagePath: '/404.html', errorCachingMinTtl: 60 },
@@ -88,6 +124,16 @@ export class EdgeStack extends Stack {
 
 
     const distributionArn = `arn:aws:cloudfront::${ACCOUNT}:distribution/${dist.ref}`;
+
+    // Only this distribution may invoke the function URL through OAC.
+    for (const [id, action] of [['ApiInvokeUrl', 'lambda:InvokeFunctionUrl'], ['ApiInvokeFunction', 'lambda:InvokeFunction']]) {
+      new lambda.CfnPermission(this, id, {
+        functionName: FUNCTION_NAME,
+        action,
+        principal: 'cloudfront.amazonaws.com',
+        sourceArn: distributionArn,
+      }).overrideLogicalId(id);
+    }
     const policy = new s3.CfnBucketPolicy(this, 'SiteBucketPolicy', {
       bucket: SITE_BUCKET,
       policyDocument: new iam.PolicyDocument({

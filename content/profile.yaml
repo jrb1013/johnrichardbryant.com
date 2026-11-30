@@ -16,7 +16,7 @@ links:
   linkedin: https://www.linkedin.com/in/john-richard-bryant/
   github: https://github.com/jrb1013
   credly: https://www.credly.com/users/john-richard-bryant
-views_api: https://x2ruqjghmu5obv7qfxxijpigvu0eobkw.lambda-url.us-east-1.on.aws/
+views_api: /api/views
 about:
   - >-
     I'm a Technical Delivery Manager at Amazon Web Services, supporting Department of
