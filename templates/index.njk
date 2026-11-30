@@ -18,22 +18,24 @@
 
 <main id="main">
   <section class="hero" id="top">
-    <div class="wrap hero-inner">
-      <img class="headshot" src="/assets/img/{{ profile.headshot.file }}" alt="{{ profile.headshot.alt }}" width="320" height="320" decoding="async" fetchpriority="high">
-      <div class="hero-copy">
-        <p class="eyebrow">{{ profile.tagline }}</p>
-        <h1>{{ profile.name }}</h1>
-        <p class="headline">{{ profile.headline }}</p>
-        <p class="subhead">{{ profile.subhead }}</p>
-        <p class="actions">
-          <a class="btn btn-primary" href="#about">Learn more</a>
-          <a class="btn" href="{{ profile.links.linkedin }}" rel="me noopener">LinkedIn</a>
-          <a class="btn" href="{{ profile.links.github }}" rel="me noopener">GitHub</a>
-        </p>
+    <div class="wrap">
+      <p class="eyebrow">{{ profile.tagline }}</p>
+      {% set name_parts = profile.name.split(' ') %}
+      <h1>{{ name_parts.slice(0, -1).join(' ') }} <em>{{ name_parts | last }}</em></h1>
+      <div class="hero-row">
+        <img class="headshot" src="/assets/img/{{ profile.headshot.file }}" alt="{{ profile.headshot.alt }}" width="320" height="320" decoding="async" fetchpriority="high">
+        <div class="hero-copy">
+          <p class="headline">{{ profile.headline }}</p>
+          <p class="subhead">{{ profile.subhead }}</p>
+          <p class="actions">
+            <a class="btn btn-primary" href="#about">Learn more</a>
+            <a class="btn" href="{{ profile.links.linkedin }}" rel="me noopener">LinkedIn</a>
+            <a class="btn" href="{{ profile.links.github }}" rel="me noopener">GitHub</a>
+          </p>
+        </div>
       </div>
     </div>
   </section>
-
   <section class="section" id="about" aria-labelledby="about-h">
     <div class="wrap narrow">
       <h2 id="about-h">About</h2>
@@ -112,10 +114,14 @@
         </article>
         {% endfor %}
       </div>
+      <p class="built-with">
+        <span>{{ profile.built_with }}</span>
+        {% if profile.powered_by_aws %}<a href="https://aws.amazon.com/what-is-cloud-computing" rel="noopener"><img src="/assets/img/{{ profile.powered_by_aws.file }}" alt="{{ profile.powered_by_aws.alt }}" width="{{ profile.powered_by_aws.width }}" height="{{ profile.powered_by_aws.height }}" loading="lazy" decoding="async"></a>{% endif %}
+      </p>
     </div>
   </section>
 
-  <section class="section alt" id="credentials" aria-labelledby="cert-h">
+  <section class="section" id="credentials" aria-labelledby="cert-h">
     <div class="wrap">
       <h2 id="cert-h">Certifications</h2>
       <ul class="badges">
@@ -146,7 +152,7 @@
     </div>
   </section>
 
-  <section class="section" id="security" aria-labelledby="sec-h">
+  <section class="section alt" id="security" aria-labelledby="sec-h">
     <div class="wrap">
       <h2 id="sec-h">How this site is secured</h2>
       <p class="muted">Each row lists a threat from the MITRE ATT&amp;CK Enterprise matrix, the mitigation ATT&amp;CK names for it, the control in place on this site, and where that control is defined in the repository. Technique and mitigation IDs were checked against ATT&amp;CK v{{ security.attack_version }} in {{ security.attack_checked }}.</p>

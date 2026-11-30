@@ -55,6 +55,7 @@ for (const c of [...content.certifications.certifications, ...content.certificat
   if (days <= 90) warnings.push(`${c.name} expires in ${days} day(s) (${c.expires})`);
 }
 if (!(await exists(`${ROOT}assets/img/${content.profile.headshot.file}`))) errors.push('Missing headshot image');
+if (content.profile.powered_by_aws && !(await exists(`${ROOT}assets/img/${content.profile.powered_by_aws.file}`))) errors.push('Missing Powered by AWS logo file');
 
 if (errors.length) {
   console.error('Build failed:\n - ' + errors.join('\n - '));

@@ -47,6 +47,12 @@ day_to_day:
       In the Navy Reserve, I'm an MQ-4C Triton mission commander and instructor at VUP-19,
       and I still fly missions. Both jobs come down to the same thing: understand the
       mission, earn trust, and deliver.
+built_with: Built with Kiro. Hosted on AWS.
+powered_by_aws:
+  file: powered-by-aws.png
+  alt: Powered by AWS Cloud Computing
+  width: 1200
+  height: 900
 disclaimer: >-
   This is a personal website. The views expressed here are my own and do not represent
   Amazon, Amazon Web Services, the U.S. Navy or the Department of Defense. No endorsement
