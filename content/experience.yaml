@@ -13,6 +13,12 @@
   bullets:
     - MQ-4C Triton mission commander and instructor. Still flies missions.
     - Brings what I use every day at AWS (cloud, data and automation) back to the squadron's training and readiness work.
+  image:
+    file: triton-poseidon.webp
+    width: 900
+    height: 1200
+    alt: A U.S. Navy MQ-4C Triton on the left and a P-8A Poseidon on the right, parked in a hangar.
+    caption: The MQ-4C Triton (left) and the P-8A Poseidon (right), the two aircraft I've flown.
 - title: Naval Flight Officer (P-8A Poseidon, MQ-4C Triton)
   org: U.S. Navy
   start: May 2017

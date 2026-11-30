@@ -140,6 +140,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .t-item li { margin-bottom: .45rem; }
 .t-item li::marker { color: var(--accent); }
 
+/* Photo in the timeline */
+.photo { margin: 1rem 0 0; max-width: 24rem; }
+.photo img { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: 0 8px 30px rgba(0, 0, 0, .45); }
+.photo figcaption { margin-top: .5rem; font-size: .85rem; color: var(--muted); }
+.views-note { display: block; margin-top: .25rem; font-size: .82rem; }
+
 /* Cards */
 .cards { display: grid; gap: 1rem; grid-template-columns: 1fr; }
 .card {

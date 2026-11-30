@@ -22,6 +22,10 @@
       table. The page calls the function through a Lambda function URL, and a short JavaScript
       file shows the result. If the call fails, the page shows a dash and nothing else changes.
       Amazon CloudWatch collects the function's logs and metrics.
+    - >-
+      The count goes up once per browser session, not once per page load. Refreshing the page
+      or scrolling back to the top does not add a view. Opening the site in a new browser, a
+      private window or a new tab session counts as a new visit.
 - slug: filecloud
   title: Built a self-hosted cloud storage system
   summary: FileCloud Community Edition on Amazon EC2, with Amazon S3 for storage.

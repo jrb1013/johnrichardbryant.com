@@ -54,6 +54,12 @@
           <h3>{{ e.title }}</h3>
           <p class="t-org">{{ e.org }}</p>
           {% if e.bullets.length %}<ul>{% for b in e.bullets %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+          {% if e.image %}
+          <figure class="photo">
+            <img src="/assets/img/{{ e.image.file }}" alt="{{ e.image.alt }}" width="{{ e.image.width }}" height="{{ e.image.height }}" loading="lazy" decoding="async">
+            <figcaption>{{ e.image.caption }}</figcaption>
+          </figure>
+          {% endif %}
         </li>
         {% endfor %}
       </ol>
@@ -85,7 +91,7 @@
           {% for para in p.body %}<p>{{ para }}</p>{% endfor %}
           <ul class="chips small">{% for t in p.tags %}<li>{{ t }}</li>{% endfor %}</ul>
           {% if p.repo_url %}<p><a class="link" href="{{ p.repo_url }}" rel="noopener">View the repository</a></p>{% endif %}
-          {% if p.slug == 'view-counter' %}<p class="views">Website views: <strong data-views-endpoint="{{ profile.views_api }}">—</strong></p>{% endif %}
+          {% if p.slug == 'view-counter' %}<p class="views">Website views: <strong data-views-endpoint="{{ profile.views_api }}">—</strong> <span class="views-note">Counted once per browser session. A refresh doesn't add a view.</span></p>{% endif %}
         </article>
         {% endfor %}
       </div>
