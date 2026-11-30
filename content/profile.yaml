@@ -1,0 +1,53 @@
+name: John Richard Bryant
+site_url: https://john-richard-bryant.com
+career_start_year: 2017
+headline: Cloud & AI delivery for defense customers
+tagline: AWS · U.S. Navy Reserve
+subhead: >-
+  I help defense aviation and engineering teams put AWS cloud and generative AI
+  to work in environments where security and compliance come first.
+meta_description: >-
+  John Richard Bryant is an AWS Technical Delivery Manager supporting Department
+  of Defense customers and a U.S. Navy Reserve MQ-4C Triton mission commander and instructor.
+headshot:
+  file: headshot.webp
+  alt: Portrait of John Richard Bryant
+links:
+  linkedin: https://www.linkedin.com/in/john-richard-bryant/
+  github: https://github.com/jrb1013
+  credly: https://www.credly.com/users/john-richard-bryant
+views_api: https://x2ruqjghmu5obv7qfxxijpigvu0eobkw.lambda-url.us-east-1.on.aws/
+about:
+  - >-
+    I'm a Technical Delivery Manager at Amazon Web Services, supporting Department of
+    Defense customers as they move mission and engineering workloads to the cloud and
+    adopt generative AI. Before AWS, I spent eight years on active duty as a Naval Flight
+    Officer after graduating from the U.S. Naval Academy, flying the P-8A Poseidon and the
+    MQ-4C Triton. Along the way I became the person who also ran the networks, the mission
+    systems and the training programs. I moved to the Navy Reserve in 2025 and still serve today.
+  - >-
+    That mix of operator and cloud engineer shapes how I work. I start from the mission,
+    design for security and compliance from day one, and make sure the people using the
+    system can trust it. I hold a B.S. in Information Technology from the Naval Academy,
+    three AWS certifications and CompTIA Security+, and I still build things on my own time,
+    including this site.
+day_to_day:
+  title: What a typical day looks like
+  paragraphs:
+    - >-
+      At AWS, I turn a customer's mission need into a delivery plan and keep it moving. I
+      scope workloads with mission owners and engineering leads, then bring in the right AWS
+      solutions architects, specialists and partners. Before anyone writes code, I map each
+      requirement to the right environment and DoD impact level. I plan and run hands-on
+      Immersion Days where engineers build with services like Amazon Bedrock. I also track
+      every engagement from the first conversation to production and clear what stalls
+      programs in between: security reviews, accreditation paths, data movement, and the
+      handoffs between teams.
+    - >-
+      In the Navy Reserve, I'm an MQ-4C Triton mission commander and instructor at VUP-19,
+      and I still fly missions. Both jobs come down to the same thing: understand the
+      mission, earn trust, and deliver.
+disclaimer: >-
+  This is a personal website. The views expressed here are my own and do not represent
+  Amazon, Amazon Web Services, the U.S. Navy or the Department of Defense. No endorsement
+  by any of them is implied.

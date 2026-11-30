@@ -1,0 +1,126 @@
+{% extends "base.njk" %}
+{% block body %}
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top" aria-label="{{ profile.name }}, back to top">JRB</a>
+    <nav aria-label="Sections">
+      <ul class="nav">
+        <li><a href="#about">About</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#credentials">Credentials</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-inner">
+      <img class="headshot" src="/assets/img/{{ profile.headshot.file }}" alt="{{ profile.headshot.alt }}" width="320" height="320" decoding="async" fetchpriority="high">
+      <div class="hero-copy">
+        <p class="eyebrow">{{ profile.tagline }}</p>
+        <h1>{{ profile.name }}</h1>
+        <p class="headline">{{ profile.headline }}</p>
+        <p class="subhead">{{ profile.subhead }}</p>
+        <p class="actions">
+          <a class="btn btn-primary" href="#about">Learn more</a>
+          <a class="btn" href="{{ profile.links.linkedin }}" rel="me noopener">LinkedIn</a>
+          <a class="btn" href="{{ profile.links.github }}" rel="me noopener">GitHub</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about" aria-labelledby="about-h">
+    <div class="wrap narrow">
+      <h2 id="about-h">About</h2>
+      {% for p in profile.about %}<p>{{ p }}</p>{% endfor %}
+      <div class="callout">
+        <h3>{{ profile.day_to_day.title }}</h3>
+        {% for p in profile.day_to_day.paragraphs %}<p>{{ p }}</p>{% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="experience" aria-labelledby="exp-h">
+    <div class="wrap narrow">
+      <h2 id="exp-h">Experience</h2>
+      <ol class="timeline">
+        {% for e in experience %}
+        <li class="t-item">
+          <p class="t-dates">{% if e.start %}{{ e.start }} – {% endif %}{{ e.end }}</p>
+          <h3>{{ e.title }}</h3>
+          <p class="t-org">{{ e.org }}</p>
+          {% if e.bullets.length %}<ul>{% for b in e.bullets %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="skills" aria-labelledby="skills-h">
+    <div class="wrap">
+      <h2 id="skills-h">Skills</h2>
+      <div class="cards">
+        {% for category, items in skills %}
+        <article class="card">
+          <h3>{{ category }}</h3>
+          <ul class="chips">{% for s in items %}<li>{{ s }}</li>{% endfor %}</ul>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="projects" aria-labelledby="proj-h">
+    <div class="wrap">
+      <h2 id="proj-h">Projects</h2>
+      <div class="cards">
+        {% for p in projects %}
+        <article class="card project" id="{{ p.slug }}">
+          <h3>{{ p.title }}</h3>
+          <p class="lede">{{ p.summary }}</p>
+          {% for para in p.body %}<p>{{ para }}</p>{% endfor %}
+          <ul class="chips small">{% for t in p.tags %}<li>{{ t }}</li>{% endfor %}</ul>
+          {% if p.repo_url %}<p><a class="link" href="{{ p.repo_url }}" rel="noopener">View the repository</a></p>{% endif %}
+          {% if p.slug == 'view-counter' %}<p class="views">Website views: <strong data-views-endpoint="{{ profile.views_api }}">—</strong></p>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="credentials" aria-labelledby="cert-h">
+    <div class="wrap">
+      <h2 id="cert-h">Certifications</h2>
+      <ul class="badges">
+        {% for c in certifications.certifications %}
+        <li>
+          <a class="badge" href="{{ c.verify_url }}" rel="noopener" target="_blank">
+            <img src="/assets/img/badges/{{ c.badge_image }}" alt="{{ c.badge_alt }}" width="120" height="120" loading="lazy" decoding="async">
+            <span class="badge-name">{{ c.name }}</span>
+            <span class="badge-meta">{{ c.valid_through }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      <h2 class="sub" id="accred-h">Accreditations</h2>
+      <p class="muted">AWS field enablement accreditations. These are not AWS Certifications.</p>
+      <ul class="badges small" aria-labelledby="accred-h">
+        {% for c in certifications.accreditations %}
+        <li>
+          <a class="badge" href="{{ c.verify_url }}" rel="noopener" target="_blank">
+            <img src="/assets/img/badges/{{ c.badge_image }}" alt="{{ c.badge_alt }}" width="120" height="120" loading="lazy" decoding="async">
+            <span class="badge-name">{{ c.name }}</span>
+            <span class="badge-meta">{{ c.valid_through }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      <p><a class="link" href="{{ profile.links.credly }}" rel="noopener">Verify all credentials on Credly</a></p>
+    </div>
+  </section>
+</main>
+{% endblock %}
