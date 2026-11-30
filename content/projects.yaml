@@ -3,11 +3,7 @@
   summary: A static site on Amazon S3 and Amazon CloudFront, deployed from GitHub with no stored AWS keys.
   repo_url: https://github.com/jrb1013/johnrichardbryant.com
   tags: [Amazon S3, Amazon CloudFront, Amazon Route 53, AWS Certificate Manager, AWS CDK, GitHub Actions]
-  diagram:
-    file: site-architecture.svg
-    width: 521
-    height: 1109
-    alt: "Two flows. Deploy: a developer pushes to main, GitHub Actions builds and scans, assumes an AWS IAM role through OIDC, and uploads to a private, versioned Amazon S3 bucket. Serve: a visitor reaches Amazon Route 53, then Amazon CloudFront with an ACM certificate and security headers, which reads the private bucket through origin access control."
+  arch_link: arch-serve
   body:
     - >-
       The site is static files in a private Amazon S3 bucket. Amazon CloudFront serves them
@@ -27,11 +23,7 @@
   title: Built a serverless website view counter
   summary: A Python Lambda function and Amazon DynamoDB count visits through a same-origin API.
   tags: [AWS Lambda, Amazon DynamoDB, Amazon CloudFront, Amazon CloudWatch, Python, JavaScript]
-  diagram:
-    file: view-counter-architecture.svg
-    width: 521
-    height: 557
-    alt: "The visitor's browser sends one POST per session, then GET requests, to the same-origin path /api/views on Amazon CloudFront. CloudFront calls an IAM-protected Lambda function URL through origin access control. The Python Lambda function updates one item in Amazon DynamoDB atomically and returns the new count."
+  arch_link: arch-counter
   body:
     - >-
       The counter is a Python function on AWS Lambda that keeps one total in an Amazon DynamoDB

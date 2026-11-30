@@ -1,0 +1,26 @@
+intro: >-
+  How the pieces of this site fit together. Solid arrows are the request path, dashed arrows
+  are supporting calls. There is no VPC: every service shown here is a managed service that
+  doesn't run inside one, and the Lambda function isn't attached to one.
+diagrams:
+  - id: arch-serve
+    title: Serving a visitor
+    summary: How a request reaches the site, where the logs and alarms go, and how the counter API fits in.
+    file: serve-architecture.svg
+    width: 1163
+    height: 813
+    alt: "Architecture diagram. Visitors connect over HTTPS to Amazon CloudFront. In the Global services group, Route 53 points the domain at CloudFront with a DNS alias and AWS Certificate Manager supplies the TLS certificate. In the us-east-1 Region, CloudFront reads pages from a private S3 site bucket through origin access control, calls a Lambda function at /api/views through origin access control with IAM auth, and writes access logs to an S3 log bucket. The Lambda function reads and updates one DynamoDB item and sends logs and metrics to CloudWatch. CloudFront also sends its 5xx error rate to CloudWatch. A CloudWatch alarm notifies an SNS topic, which emails the site owner."
+  - id: arch-deploy
+    title: Deploying a change
+    summary: How a push to GitHub reaches AWS without any stored keys, and how the infrastructure itself is deployed.
+    file: deploy-architecture.svg
+    width: 1133
+    height: 693
+    alt: "Architecture diagram. A developer pushes code to GitHub Actions. GitHub Actions sends an OIDC token to an AWS IAM role to assume the deploy role, uploads site files to the S3 site bucket, and invalidates changed pages in CloudFront, which reads the bucket through origin access control. Separately, the developer runs cdk deploy from a computer to CloudFormation, which defines every resource in the Region: S3, CloudFront, Lambda, DynamoDB, IAM and CloudWatch."
+  - id: arch-counter
+    title: The view counter
+    summary: What happens when the page counts a visit.
+    file: counter-architecture.svg
+    width: 1113
+    height: 583
+    alt: "Architecture diagram. Visitors send one POST per session and then GET requests to Amazon CloudFront. CloudFront calls a Python Lambda function at /api/views through origin access control with IAM auth. Direct calls to the function URL get a 403. The Lambda function runs with a least-privilege IAM execution role, updates and reads one item in DynamoDB, and sends logs and metrics to CloudWatch."
