@@ -3,7 +3,19 @@
   summary: A static site on Amazon S3 and Amazon CloudFront, deployed from GitHub with no stored AWS keys.
   repo_url: https://github.com/jrb1013/johnrichardbryant.com
   tags: [Amazon S3, Amazon CloudFront, Amazon Route 53, AWS Certificate Manager, AWS CDK, GitHub Actions]
-  arch_link: arch-serve
+  figures:
+    - file: serve-architecture.svg
+      width: 893
+      height: 1023
+      title: Serving a visitor
+      caption: There is no VPC in this design. None of these services run inside one, and the Lambda function isn't attached to one.
+      alt: "Architecture diagram. Visitors connect over HTTPS to Amazon CloudFront. In the Global services group, Route 53 points the domain at CloudFront with a DNS alias and AWS Certificate Manager supplies the TLS certificate. In the us-east-1 Region, CloudFront reads pages from a private S3 site bucket through origin access control, calls a Lambda function at /api/views through origin access control with IAM auth, and writes access logs to an S3 log bucket. The Lambda function reads and updates one DynamoDB item and sends logs and metrics to CloudWatch. CloudFront also sends its 5xx error rate to CloudWatch. A CloudWatch alarm notifies an SNS topic, which emails the site owner."
+    - file: deploy-architecture.svg
+      width: 893
+      height: 693
+      title: Deploying a change
+      caption: No AWS keys are stored in GitHub. The deploy role is assumed through OIDC.
+      alt: "Architecture diagram. A developer pushes code to GitHub Actions. GitHub Actions sends an OIDC token to an AWS IAM role to assume the deploy role, uploads site files to the S3 site bucket, and invalidates changed pages in CloudFront, which reads the bucket through origin access control. Separately, the developer runs cdk deploy to CloudFormation, which defines every resource in the Region: S3, CloudFront, Lambda, DynamoDB, IAM and CloudWatch."
   body:
     - >-
       The site is static files in a private Amazon S3 bucket. Amazon CloudFront serves them
@@ -23,7 +35,13 @@
   title: Built a serverless website view counter
   summary: A Python Lambda function and Amazon DynamoDB count visits through a same-origin API.
   tags: [AWS Lambda, Amazon DynamoDB, Amazon CloudFront, Amazon CloudWatch, Python, JavaScript]
-  arch_link: arch-counter
+  figures:
+    - file: counter-architecture.svg
+      width: 893
+      height: 573
+      title: How a visit is counted
+      caption: Direct calls to the function URL are rejected, so only CloudFront can reach the function.
+      alt: "Architecture diagram. Visitors send one POST per session and then GET requests to Amazon CloudFront. CloudFront calls a Python Lambda function at /api/views through origin access control with IAM auth. Direct calls to the function URL get a 403. The Lambda function runs with a least-privilege IAM execution role, updates and reads one item in DynamoDB, and sends logs and metrics to CloudWatch."
   body:
     - >-
       The counter is a Python function on AWS Lambda that keeps one total in an Amazon DynamoDB
@@ -43,11 +61,13 @@
   title: Built a self-hosted cloud storage system
   summary: FileCloud Community Edition on Amazon EC2, with Amazon S3 for storage.
   tags: [Amazon EC2, Amazon S3, AWS IAM, Linux, HTTPS]
-  diagram:
-    file: filecloud-architecture.webp
-    width: 961
-    height: 510
-    alt: "FileCloud running on an Amazon EC2 instance in one Availability Zone with Apache and a database. Desktop and mobile clients connect over HTTP or HTTPS. Amazon S3 buckets provide managed storage and optional network shares."
+  figures:
+    - file: filecloud-architecture.webp
+      width: 961
+      height: 510
+      title: FileCloud on Amazon EC2
+      caption: Supplied diagram of a FileCloud deployment on EC2 with Amazon S3 storage.
+      alt: "FileCloud running on an Amazon EC2 instance in one Availability Zone with Apache and a database. Desktop and mobile clients connect over HTTP or HTTPS. Amazon S3 buckets provide managed storage and optional network shares."
   body:
     - >-
       I deployed FileCloud Community Edition on an Amazon EC2 instance built from a custom

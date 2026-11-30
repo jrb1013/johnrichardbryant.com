@@ -21,7 +21,6 @@ const content = {
   projects: await load('projects'),
   certifications: await load('certifications'),
   security: await load('security'),
-  architecture: await load('architecture'),
 };
 
 // Requirement 2.4 / 3.7: no placeholders may ship.
@@ -42,11 +41,9 @@ for (const row of content.security.rows) {
   if (!(await exists(`${ROOT}${row.evidence_path}`))) errors.push(`security evidence_path not found: ${row.evidence_path}`);
 }
 for (const proj of content.projects) {
-  if (proj.diagram && !(await exists(`${ROOT}assets/img/${proj.diagram.file}`))) errors.push(`Missing diagram image: ${proj.diagram.file}`);
-  if (proj.arch_link && !content.architecture.diagrams.some((g) => g.id === proj.arch_link)) errors.push(`Project ${proj.slug} links to unknown diagram ${proj.arch_link}`);
-}
-for (const g of content.architecture.diagrams) {
-  if (!(await exists(`${ROOT}assets/img/${g.file}`))) errors.push(`Missing architecture diagram: ${g.file}`);
+  for (const fig of proj.figures ?? []) {
+    if (!(await exists(`${ROOT}assets/img/${fig.file}`))) errors.push(`Missing diagram image: ${fig.file}`);
+  }
 }
 
 // Requirement 5: badge images must exist; expiry warnings.
