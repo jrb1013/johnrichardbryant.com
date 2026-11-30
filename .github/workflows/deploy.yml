@@ -63,5 +63,6 @@ jobs:
       - name: Smoke test
         run: |
           set -euo pipefail
-          curl -fsS "$SITE_URL/" | grep -q "<title>John Richard Bryant"
+          curl -fsS "$SITE_URL/" -o home.html
+          grep -q "<title>John Richard Bryant" home.html
           echo "home page OK"
