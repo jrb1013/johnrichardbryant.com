@@ -10,3 +10,4 @@ export const FUNCTION_NAME = 'viewCounter';
 export const LAMBDA_ROLE_NAME = 'JRB.comDynamoTable';
 export const CERT_ARN = `arn:aws:acm:us-east-1:${ACCOUNT}:certificate/3b3736d3-bc00-42d9-975c-ed603d1911db`;
 export const SITE_DOMAIN = 'john-richard-bryant.com';
+export const COUNTER_URL_ORIGIN = 'https://x2ruqjghmu5obv7qfxxijpigvu0eobkw.lambda-url.us-east-1.on.aws';
