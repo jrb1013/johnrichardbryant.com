@@ -29,13 +29,13 @@ Visitor -> Route 53 -> CloudFront -> S3 bucket (private, reached through origin 
                           +-- /api/* -> Lambda function URL (IAM auth, origin access control) -> DynamoDB
 ```
 
-The Architecture section of the site has three diagrams (serving a visitor, deploying a change, and the view counter). They use the AWS Architecture Icons. Edit the sources in `docs/diagrams/*.drawio` with draw.io, then export each one as SVG with the theme set to light:
+The diagrams sit next to the projects they explain: serving a visitor and deploying a change next to the website project, and the counter next to the view counter project. They use the AWS Architecture Icons. Edit the sources in `docs/diagrams/*.drawio` with draw.io, then export each one as SVG with the theme set to light:
 
 ```
 drawio -x -f svg --crop -b 4 --svg-theme light -o assets/img/<name>.svg docs/diagrams/<name>.drawio
 ```
 
-There is no VPC in this design. None of the services shown run inside one, and the Lambda function isn't attached to one. The FileCloud diagram in its project is a supplied image. All AWS resources are defined in `infra/` with the AWS CDK (TypeScript):
+There is no VPC in this design. None of the services shown run inside one, and the Lambda function isn't attached to one. The FileCloud diagram is a supplied image. All AWS resources are defined in `infra/` with the AWS CDK (TypeScript):
 
 | Stack | Holds |
 |---|---|

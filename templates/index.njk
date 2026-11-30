@@ -9,7 +9,6 @@
         <li><a href="#experience">Experience</a></li>
         <li><a href="#skills">Skills</a></li>
         <li><a href="#projects">Projects</a></li>
-        <li><a href="#architecture">Architecture</a></li>
         <li><a href="#credentials">Credentials</a></li>
         <li><a href="#security">Security</a></li>
       </ul>
@@ -85,44 +84,34 @@
   <section class="section alt" id="projects" aria-labelledby="proj-h">
     <div class="wrap">
       <h2 id="proj-h">Projects</h2>
-      <div class="cards">
+      <div class="cards stack">
         {% for p in projects %}
-        <article class="card project" id="{{ p.slug }}">
+        <article class="card project{% if p.figures %} has-figs{% endif %}" id="{{ p.slug }}">
+          <div class="project-text">
           <h3>{{ p.title }}</h3>
           <p class="lede">{{ p.summary }}</p>
           {% for para in p.body %}<p>{{ para }}</p>{% endfor %}
-          {% if p.diagram %}
-          <figure class="diagram">
-            <img src="/assets/img/{{ p.diagram.file }}" alt="{{ p.diagram.alt }}" width="{{ p.diagram.width }}" height="{{ p.diagram.height }}" loading="lazy" decoding="async">
-          </figure>
-          {% endif %}
           <ul class="chips small">{% for t in p.tags %}<li>{{ t }}</li>{% endfor %}</ul>
           {% if p.repo_url %}<p><a class="link" href="{{ p.repo_url }}" rel="noopener">View the repository</a></p>{% endif %}
-          {% if p.arch_link %}<p><a class="link" href="#{{ p.arch_link }}">See the architecture diagram</a></p>{% endif %}
           {% if p.slug == 'view-counter' %}<p class="views">Website views: <strong data-views-endpoint="{{ profile.views_api }}">—</strong> <span class="views-note">Counted once per browser session. A refresh doesn't add a view.</span></p>{% endif %}
+          </div>
+          {% if p.figures %}
+          <div class="project-figs">
+            {% for f in p.figures %}
+            <figure class="fig">
+              <figcaption><strong>{{ f.title }}</strong><span>{{ f.caption }}</span></figcaption>
+              <p class="fig-hint muted" aria-hidden="true">Swipe sideways to see the whole diagram.</p>
+              <div class="fig-scroll" tabindex="0" role="region" aria-label="{{ f.title }} diagram. Scroll sideways on small screens.">
+                <img src="/assets/img/{{ f.file }}" alt="{{ f.alt }}" width="{{ f.width }}" height="{{ f.height }}" loading="lazy" decoding="async">
+              </div>
+              <p class="fig-links"><a class="link" href="/assets/img/{{ f.file }}" target="_blank" rel="noopener">Open full size</a></p>
+            </figure>
+            {% endfor %}
+          </div>
+          {% endif %}
         </article>
         {% endfor %}
       </div>
-    </div>
-  </section>
-
-  <section class="section" id="architecture" aria-labelledby="arch-h">
-    <div class="wrap">
-      <h2 id="arch-h">Architecture</h2>
-      <p class="muted">{{ architecture.intro }}</p>
-      {% for g in architecture.diagrams %}
-      <figure class="arch" id="{{ g.id }}">
-        <figcaption>
-          <h3>{{ g.title }}</h3>
-          <p class="muted">{{ g.summary }}</p>
-        </figcaption>
-        <p class="arch-hint muted" aria-hidden="true">Swipe sideways to see the whole diagram.</p>
-        <div class="arch-scroll" tabindex="0" role="region" aria-label="{{ g.title }} diagram. Scroll sideways on small screens.">
-          <img src="/assets/img/{{ g.file }}" alt="{{ g.alt }}" width="{{ g.width }}" height="{{ g.height }}" loading="lazy" decoding="async">
-        </div>
-        <p class="arch-links"><a class="link" href="/assets/img/{{ g.file }}" target="_blank" rel="noopener">Open full size</a></p>
-      </figure>
-      {% endfor %}
     </div>
   </section>
 

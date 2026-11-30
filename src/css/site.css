@@ -166,19 +166,27 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .views strong { color: var(--accent-2); font-family: var(--mono); }
 
 /* Diagrams */
-.diagram { margin: 1.25rem 0; }
-.diagram img { width: 100%; max-width: 26rem; height: auto; margin: 0 auto; border-radius: var(--radius); border: 1px solid var(--line); background: #fff; }
-.project .diagram img[src$=".svg"] { background: var(--bg-alt); }
 
-/* Architecture diagrams: full width, scroll sideways on phones so the text stays readable */
-.arch { margin: 2rem 0 0; }
-.arch h3 { margin-bottom: .25rem; }
-.arch figcaption p { margin-bottom: .75rem; }
-.arch-scroll { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); -webkit-overflow-scrolling: touch; }
-.arch-scroll img { width: 100%; min-width: 880px; height: auto; max-width: none; }
-.arch-hint { font-size: .85rem; margin: 0 0 .4rem; }
-@media (min-width: 900px) { .arch-hint { display: none; } }
-.arch-links { margin: .6rem 0 0; font-size: .95rem; }
+/* Projects: one per row, with the diagram next to its project text on wide screens */
+.cards.stack { grid-template-columns: minmax(0, 1fr); }
+.card { min-width: 0; }
+.project-text { min-width: 0; }
+.project-figs { min-width: 0; margin-top: 1.25rem; }
+.fig { margin: 0 0 1.5rem; }
+.fig:last-child { margin-bottom: 0; }
+.fig figcaption { margin-bottom: .6rem; }
+.fig figcaption strong { display: block; color: var(--accent-2); }
+.fig figcaption span { display: block; color: var(--muted); font-size: .9rem; }
+.fig-hint { font-size: .85rem; margin: 0 0 .4rem; }
+.fig-scroll { max-width: 100%; overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); -webkit-overflow-scrolling: touch; }
+.fig-scroll img { width: 100%; min-width: 700px; height: auto; max-width: none; }
+.fig-links { margin: .5rem 0 0; font-size: .9rem; }
+@media (min-width: 900px) {
+  .project.has-figs { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem; align-items: start; }
+  .project-figs { margin-top: 0; }
+  .fig-scroll img { min-width: 0; }
+  .fig-hint { display: none; }
+}
 
 /* Security table: stacked cards on phones, a table from 900px up */
 .table-wrap { margin-top: 1.25rem; }
