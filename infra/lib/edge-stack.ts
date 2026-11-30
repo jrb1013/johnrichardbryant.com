@@ -100,6 +100,14 @@ export class EdgeStack extends Stack {
             resources: [`arn:aws:s3:::${SITE_BUCKET}/*`],
             conditions: { StringEquals: { 'AWS:SourceArn': distributionArn } },
           }),
+          new iam.PolicyStatement({
+            sid: 'DenyInsecureTransport',
+            effect: iam.Effect.DENY,
+            principals: [new iam.AnyPrincipal()],
+            actions: ['s3:*'],
+            resources: [`arn:aws:s3:::${SITE_BUCKET}`, `arn:aws:s3:::${SITE_BUCKET}/*`],
+            conditions: { Bool: { 'aws:SecureTransport': 'false' } },
+          }),
         ],
       }),
     });

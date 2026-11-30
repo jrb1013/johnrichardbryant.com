@@ -16,12 +16,11 @@ export class SiteStack extends Stack {
           serverSideEncryptionByDefault: { sseAlgorithm: 'AES256' },
         }],
       },
-      ownershipControls: { rules: [{ objectOwnership: 'BucketOwnerPreferred' }] },
+      ownershipControls: { rules: [{ objectOwnership: 'BucketOwnerEnforced' }] },
       publicAccessBlockConfiguration: {
-        blockPublicAcls: false, blockPublicPolicy: false, ignorePublicAcls: false, restrictPublicBuckets: false,
+        blockPublicAcls: true, blockPublicPolicy: true, ignorePublicAcls: true, restrictPublicBuckets: true,
       },
       versioningConfiguration: { status: 'Enabled' },
-      websiteConfiguration: { indexDocument: 'index.html' },
     });
     bucket.overrideLogicalId('SiteBucket');
     bucket.cfnOptions.deletionPolicy = CfnDeletionPolicy.RETAIN;

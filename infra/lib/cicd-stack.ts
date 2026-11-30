@@ -43,7 +43,7 @@ export class CicdStack extends Stack {
     }));
     deploy.addToPolicy(new iam.PolicyStatement({
       sid: 'WriteSiteObjects',
-      actions: ['s3:GetObject', 's3:PutObject', 's3:PutObjectAcl', 's3:DeleteObject'],
+      actions: ['s3:GetObject', 's3:PutObject', 's3:DeleteObject'],
       resources: [`arn:aws:s3:::${SITE_BUCKET}/*`],
     }));
     deploy.addToPolicy(new iam.PolicyStatement({
