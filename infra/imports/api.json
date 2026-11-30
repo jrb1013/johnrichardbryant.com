@@ -1,0 +1,7 @@
+{
+  "CounterTable": {"TableName": "john-richard-bryant.com_stats"},
+  "CounterRole": {"RoleName": "JRB.comDynamoTable"},
+  "CounterFunction": {"FunctionName": "viewCounter"},
+  "CounterUrl": {"FunctionArn": "arn:aws:lambda:us-east-1:016268009599:function:viewCounter"},
+  "CounterUrlPublic": {"FunctionName": "viewCounter", "Id": "FunctionURLAllowPublicAccess"}
+}
