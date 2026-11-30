@@ -1,27 +1,48 @@
 - slug: this-website
   title: Built and hosted this website on AWS
-  summary: A static site on Amazon S3 and Amazon CloudFront, deployed from GitHub.
+  summary: A static site on Amazon S3 and Amazon CloudFront, deployed from GitHub with no stored AWS keys.
   repo_url: https://github.com/jrb1013/johnrichardbryant.com
-  tags: [Amazon S3, Amazon CloudFront, Amazon Route 53, AWS Certificate Manager, GitHub Actions]
+  tags: [Amazon S3, Amazon CloudFront, Amazon Route 53, AWS Certificate Manager, AWS CDK, GitHub Actions]
+  diagram:
+    file: site-architecture.svg
+    width: 640
+    height: 1054
+    alt: "Two flows. Deploy: a developer pushes to main, GitHub Actions builds and scans, assumes an AWS IAM role through OIDC, and uploads to a private, versioned Amazon S3 bucket. Serve: a visitor reaches Amazon Route 53, then Amazon CloudFront with an ACM certificate and security headers, which reads the private bucket through origin access control."
   body:
     - >-
-      I host this site as static files in an Amazon S3 bucket, served worldwide through an
-      Amazon CloudFront distribution. A public hosted zone in Amazon Route 53 handles DNS for
-      the domain, and a certificate from AWS Certificate Manager provides HTTPS.
+      The site is static files in a private Amazon S3 bucket. Amazon CloudFront serves them
+      worldwide and is the only thing allowed to read the bucket, through origin access control.
+      A public hosted zone in Amazon Route 53 handles DNS, and a certificate from AWS Certificate
+      Manager provides HTTPS.
     - >-
-      A GitHub Actions workflow deploys the site. On every push to the main branch it syncs the
-      built files to the bucket using credentials for an IAM user whose permissions are
-      limited to that bucket. The IAM permissions are standalone JSON policy documents.
+      A GitHub Actions workflow deploys the site on every push to the main branch. It builds the
+      pages, scans the content against a list of terms that must never appear, and then uploads
+      the result. It signs in to AWS with GitHub's OpenID Connect (OIDC) and gets short-lived
+      credentials for a role that can only touch this bucket. No AWS keys are stored in GitHub.
+    - >-
+      The AWS resources are defined in code with the AWS CDK (TypeScript), which generates
+      CloudFormation templates. IAM permissions are written there, in TypeScript, and reviewed
+      as diffs before they are deployed.
 - slug: view-counter
   title: Built a serverless website view counter
-  summary: A Python Lambda function and Amazon DynamoDB count visits and show the total on this page.
-  tags: [AWS Lambda, Amazon DynamoDB, Amazon CloudWatch, Python, JavaScript]
+  summary: A Python Lambda function and Amazon DynamoDB count visits through a same-origin API.
+  tags: [AWS Lambda, Amazon DynamoDB, Amazon CloudFront, Amazon CloudWatch, Python, JavaScript]
+  diagram:
+    file: view-counter-architecture.svg
+    width: 640
+    height: 664
+    alt: "The visitor's browser sends one POST per session, then GET requests, to the same-origin path /api/views on Amazon CloudFront. CloudFront calls an IAM-protected Lambda function URL through origin access control. The Python Lambda function updates one item in Amazon DynamoDB atomically and returns the new count."
   body:
     - >-
-      The counter is a Python function on AWS Lambda that stores the total in an Amazon DynamoDB
-      table. The page calls the function through a Lambda function URL, and a short JavaScript
-      file shows the result. If the call fails, the page shows a dash and nothing else changes.
-      Amazon CloudWatch collects the function's logs and metrics.
+      The counter is a Python function on AWS Lambda that keeps one total in an Amazon DynamoDB
+      table. It adds one with a single atomic update, so two visitors at the same moment can't
+      overwrite each other's count. The page calls it at /api/views on this site's own address,
+      through Amazon CloudFront. The Lambda function URL behind it requires IAM authentication,
+      so only CloudFront can call it. A direct request gets a 403.
+    - >-
+      The function's role can only read and update that one table and write its own logs. If
+      the call fails, the page shows a dash and nothing else changes. Amazon CloudWatch alarms
+      watch for errors and throttling, and a runbook documents how to switch the API off.
     - >-
       The count goes up once per browser session, not once per page load. Refreshing the page
       or scrolling back to the top does not add a view. Opening the site in a new browser, a
@@ -30,6 +51,11 @@
   title: Built a self-hosted cloud storage system
   summary: FileCloud Community Edition on Amazon EC2, with Amazon S3 for storage.
   tags: [Amazon EC2, Amazon S3, AWS IAM, Linux, HTTPS]
+  diagram:
+    file: filecloud-architecture.webp
+    width: 961
+    height: 510
+    alt: "FileCloud running on an Amazon EC2 instance in one Availability Zone with Apache and a database. Desktop and mobile clients connect over HTTP or HTTPS. Amazon S3 buckets provide managed storage and optional network shares."
   body:
     - >-
       I deployed FileCloud Community Edition on an Amazon EC2 instance built from a custom
@@ -47,3 +73,22 @@
       Our group built an interactive tool for Computer Science and Cyber Operations students
       that draws key programming concepts, including the stack, function calls and memory
       management. It uses object-oriented JavaScript, SVG graphics, saved files and custom styles.
+- slug: modernizing-with-kiro
+  title: Modernizing this site with Kiro
+  summary: A written spec, then infrastructure as code, keyless deploys and a hardened origin, all without taking the site down.
+  repo_url: https://github.com/jrb1013/johnrichardbryant.com
+  tags: [Kiro, AWS CDK, GitHub OIDC, CloudFront origin access control, Amazon CloudWatch]
+  body:
+    - >-
+      The site hadn't changed in two years, so I rebuilt it from a written spec: requirements, a
+      design and an ordered task list. Kiro worked through the tasks and I reviewed each change
+      before it went live. The site stayed up the whole time.
+    - >-
+      What shipped: page copy moved into YAML files with a build that fails on unfinished
+      placeholders. Every AWS resource the site uses was imported into AWS CDK without being
+      recreated. Deploys switched to GitHub OIDC, and the old access key and its IAM user were
+      deleted. The S3 bucket went private behind CloudFront origin access control, and every
+      response now carries a strict set of security headers. The counter API became same-origin
+      with an IAM-protected function URL and an atomic increment. Alarms, a monthly budget and
+      90-day access logs were added. The infrastructure has automated assertion tests and a
+      cdk-nag security scan.

@@ -10,6 +10,7 @@
         <li><a href="#skills">Skills</a></li>
         <li><a href="#projects">Projects</a></li>
         <li><a href="#credentials">Credentials</a></li>
+        <li><a href="#security">Security</a></li>
       </ul>
     </nav>
   </div>
@@ -89,6 +90,11 @@
           <h3>{{ p.title }}</h3>
           <p class="lede">{{ p.summary }}</p>
           {% for para in p.body %}<p>{{ para }}</p>{% endfor %}
+          {% if p.diagram %}
+          <figure class="diagram">
+            <img src="/assets/img/{{ p.diagram.file }}" alt="{{ p.diagram.alt }}" width="{{ p.diagram.width }}" height="{{ p.diagram.height }}" loading="lazy" decoding="async">
+          </figure>
+          {% endif %}
           <ul class="chips small">{% for t in p.tags %}<li>{{ t }}</li>{% endfor %}</ul>
           {% if p.repo_url %}<p><a class="link" href="{{ p.repo_url }}" rel="noopener">View the repository</a></p>{% endif %}
           {% if p.slug == 'view-counter' %}<p class="views">Website views: <strong data-views-endpoint="{{ profile.views_api }}">—</strong> <span class="views-note">Counted once per browser session. A refresh doesn't add a view.</span></p>{% endif %}
@@ -126,6 +132,31 @@
         {% endfor %}
       </ul>
       <p><a class="link" href="{{ profile.links.credly }}" rel="noopener">Verify all credentials on Credly</a></p>
+    </div>
+  </section>
+
+  <section class="section alt" id="security" aria-labelledby="sec-h">
+    <div class="wrap">
+      <h2 id="sec-h">How this site is secured</h2>
+      <p class="muted">Each row lists a threat from the MITRE ATT&amp;CK Enterprise matrix, the mitigation ATT&amp;CK names for it, the control in place on this site, and where that control is defined in the repository. Technique and mitigation IDs were checked against ATT&amp;CK v{{ security.attack_version }} in {{ security.attack_checked }}.</p>
+      <div class="table-wrap">
+        <table class="sec-table">
+          <thead>
+            <tr><th scope="col">Threat</th><th scope="col">ATT&amp;CK technique</th><th scope="col">ATT&amp;CK mitigation</th><th scope="col">Control on this site</th><th scope="col">Evidence</th></tr>
+          </thead>
+          <tbody>
+            {% for r in security.rows %}
+            <tr>
+              <th scope="row" data-label="Threat">{{ r.threat }}</th>
+              <td data-label="ATT&amp;CK technique">{{ r.technique }}</td>
+              <td data-label="ATT&amp;CK mitigation">{{ r.mitigation }}</td>
+              <td data-label="Control on this site">{{ r.control }}</td>
+              <td data-label="Evidence"><a class="link" href="{{ profile.links.github }}/johnrichardbryant.com/blob/main/{{ r.evidence_path }}" rel="noopener">{{ r.evidence_label }}</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 </main>

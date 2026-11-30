@@ -1,0 +1,57 @@
+attack_version: "20.1"
+attack_checked: November 2026
+rows:
+  - threat: Exploiting the public site or API
+    technique: "T1190 Exploit Public-Facing Application"
+    mitigation: "M1048 Application Isolation and Sandboxing; M1026 Privileged Account Management"
+    control: The site is static files with no server-side code. The one API is a single-purpose Lambda function whose role can only read and update items in one DynamoDB table and write its own logs.
+    evidence_label: infra/lib/api-stack.ts
+    evidence_path: infra/lib/api-stack.ts
+  - threat: Defacing the site
+    technique: "T1491.002 Defacement: External Defacement"
+    mitigation: "M1053 Data Backup"
+    control: S3 versioning keeps earlier copies of every file, so a bad or malicious change can be rolled back. The bucket is private and only CloudFront can read it.
+    evidence_label: infra/lib/site-stack.ts
+    evidence_path: infra/lib/site-stack.ts
+  - threat: Stolen or leaked cloud credentials
+    technique: "T1078.004 Valid Accounts: Cloud Accounts"
+    mitigation: "M1026 Privileged Account Management"
+    control: Deploys use short-lived credentials from GitHub OIDC, only for the main branch. The deploy role is limited to the site bucket and one CloudFront invalidation. No long-lived access keys remain.
+    evidence_label: infra/lib/cicd-stack.ts
+    evidence_path: infra/lib/cicd-stack.ts
+  - threat: Credentials committed to the repository
+    technique: "T1552.001 Unsecured Credentials: Credentials In Files"
+    mitigation: No listed ATT&CK mitigation maps directly. The control is to keep no keys at all.
+    control: The deploy workflow stores no AWS keys. Its permissions are read-only on the repository except for the OIDC token request.
+    evidence_label: .github/workflows/deploy.yml
+    evidence_path: .github/workflows/deploy.yml
+  - threat: Malicious code through the build pipeline
+    technique: "T1195.001 Supply Chain Compromise: Compromise Software Dependencies and Development Tools"
+    mitigation: No listed ATT&CK mitigation maps directly to this control.
+    control: Every third-party GitHub Action is pinned to a full commit hash, so an action's code can't change under the workflow.
+    evidence_label: .github/workflows/deploy.yml
+    evidence_path: .github/workflows/deploy.yml
+  - threat: Reading the stored content directly
+    technique: "T1530 Data from Cloud Storage"
+    mitigation: "M1022 Restrict File and Directory Permissions; M1047 Audit; M1041 Encrypt Sensitive Information"
+    control: All four S3 Block Public Access settings are on and ACLs are disabled. The bucket policy lets only this CloudFront distribution read objects, and denies plain HTTP. Objects are encrypted at rest, and access logs are kept for 90 days.
+    evidence_label: infra/lib/edge-stack.ts
+    evidence_path: infra/lib/edge-stack.ts
+  - threat: Interception of traffic
+    technique: "T1557 Adversary-in-the-Middle"
+    mitigation: "M1041 Encrypt Sensitive Information"
+    control: Visitors are redirected to HTTPS, TLS 1.2 is the minimum, and HSTS tells browsers to refuse plain HTTP for two years.
+    evidence_label: infra/lib/edge-stack.ts
+    evidence_path: infra/lib/edge-stack.ts
+  - threat: Flooding the counter API to cause cost or an outage
+    technique: "T1499.003 Endpoint Denial of Service: Application Exhaustion Flood"
+    mitigation: No ATT&CK mitigation fully applies without traffic filtering, which this site doesn't use.
+    control: One small atomic write per counted visit, a throttle alarm, a monthly cost budget with email alerts, and a documented kill switch that stops the API at once.
+    evidence_label: infra/lib/monitoring-stack.ts
+    evidence_path: infra/lib/monitoring-stack.ts
+  - threat: Clickjacking and script injection
+    technique: "Not well modeled by ATT&CK. See OWASP Top 10 2021, A03 Injection and A05 Security Misconfiguration."
+    mitigation: Not applicable
+    control: A strict Content Security Policy with no inline scripts or styles, frame-ancestors none, X-Frame-Options DENY, and X-Content-Type-Options nosniff on every response.
+    evidence_label: infra/lib/edge-stack.ts
+    evidence_path: infra/lib/edge-stack.ts
