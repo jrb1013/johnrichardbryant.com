@@ -6,3 +6,5 @@ kiro-site-refresh.zip
 .DS_Store
 guardrails/local-terms.txt
 docs/baseline.md
+cdk.out/
+infra/dist/

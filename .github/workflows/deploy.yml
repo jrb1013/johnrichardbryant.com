@@ -14,6 +14,12 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # needed only to assume the AWS role through OIDC
+    env:
+      BUCKET: john-richard-bryant.com
+      SITE_URL: https://john-richard-bryant.com
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -25,12 +31,14 @@ jobs:
       - run: npm run guardrails
         env:
           GUARDRAIL_TERMS: ${{ secrets.GUARDRAIL_TERMS }}
+
+      - name: Assume the deploy role (OIDC, no stored keys)
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
       - name: Sync to S3 (hashed assets first, HTML last)
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: us-east-1
-          BUCKET: ${{ secrets.AWS_S3_BUCKET }}
         run: |
           set -euo pipefail
           # Content-hashed CSS and JS: cache for a year.
@@ -45,3 +53,15 @@ jobs:
           # HTML last, always revalidated, so a new page never points at missing assets.
           aws s3 sync dist "s3://$BUCKET" --acl public-read \
             --exclude "*" --include "*.html" --cache-control "no-cache"
+
+      - name: Invalidate changed HTML paths
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/" "/index.html" "/404.html" "/robots.txt" "/sitemap.xml"
+
+      - name: Smoke test
+        run: |
+          set -euo pipefail
+          curl -fsS "$SITE_URL/" | grep -q "<title>John Richard Bryant"
+          echo "home page OK"
