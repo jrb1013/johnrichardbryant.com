@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 664" width="640" height="664" role="img" aria-labelledby="t d">
+<title id="t">How the website view counter works</title><desc id="d">The visitor browser sends one POST per session, then GETs, to the same-origin path /api/views on Amazon CloudFront. CloudFront calls an IAM-protected Lambda function URL through origin access control. The Python Lambda function updates one item in Amazon DynamoDB atomically and returns the new count.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7dd3fc"/></marker></defs>
+<rect width="640" height="664" rx="18" fill="#0d1d36"/>
+<text x="60" y="32" fill="#7dd3fc" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="17" letter-spacing="2">REQUEST PATH</text>
+<rect x="60" y="50" width="520" height="84" rx="14" fill="#11243f" stroke="#a3b6d0" stroke-width="2"/>
+<text x="320" y="86" text-anchor="middle" fill="#e6edf7" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="23" font-weight="700">Visitor browser</text>
+<text x="320" y="115" text-anchor="middle" fill="#a3b6d0" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="17">one POST per session, GET after that</text>
+<rect x="60" y="170" width="520" height="84" rx="14" fill="#11243f" stroke="#38bdf8" stroke-width="2"/>
+<text x="320" y="206" text-anchor="middle" fill="#e6edf7" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="23" font-weight="700">Amazon CloudFront</text>
+<text x="320" y="235" text-anchor="middle" fill="#a3b6d0" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="17">/api/views on the same origin, caching off</text>
+<rect x="60" y="290" width="520" height="84" rx="14" fill="#11243f" stroke="#38bdf8" stroke-width="2"/>
+<text x="320" y="326" text-anchor="middle" fill="#e6edf7" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="23" font-weight="700">Lambda function URL</text>
+<text x="320" y="355" text-anchor="middle" fill="#a3b6d0" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="17">IAM auth through origin access control; direct calls get 403</text>
+<rect x="60" y="410" width="520" height="84" rx="14" fill="#11243f" stroke="#38bdf8" stroke-width="2"/>
+<text x="320" y="446" text-anchor="middle" fill="#e6edf7" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="23" font-weight="700">AWS Lambda (Python)</text>
+<text x="320" y="475" text-anchor="middle" fill="#a3b6d0" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="17">atomic UpdateItem ADD, returns the new count</text>
+<rect x="60" y="530" width="520" height="84" rx="14" fill="#11243f" stroke="#38bdf8" stroke-width="2"/>
+<text x="320" y="566" text-anchor="middle" fill="#e6edf7" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="23" font-weight="700">Amazon DynamoDB</text>
+<text x="320" y="595" text-anchor="middle" fill="#a3b6d0" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="17">one item, on-demand, point-in-time recovery</text>
+<line x1="320" y1="136" x2="320" y2="167" stroke="#7dd3fc" stroke-width="3" marker-end="url(#a)"/>
+<line x1="320" y1="256" x2="320" y2="287" stroke="#7dd3fc" stroke-width="3" marker-end="url(#a)"/>
+<line x1="320" y1="376" x2="320" y2="407" stroke="#7dd3fc" stroke-width="3" marker-end="url(#a)"/>
+<line x1="320" y1="496" x2="320" y2="527" stroke="#7dd3fc" stroke-width="3" marker-end="url(#a)"/>
+</svg>

@@ -165,6 +165,20 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .views { margin-top: .5rem; padding: .6rem .9rem; background: var(--bg); border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); }
 .views strong { color: var(--accent-2); font-family: var(--mono); }
 
+/* Diagrams */
+.diagram { margin: 1.25rem 0; }
+.diagram img { width: 100%; max-width: 26rem; height: auto; margin: 0 auto; border-radius: var(--radius); border: 1px solid var(--line); background: #fff; }
+.project .diagram img[src$=".svg"] { background: var(--bg-alt); }
+
+/* Security table: stacked cards on phones, a table from 900px up */
+.table-wrap { margin-top: 1.25rem; }
+.sec-table, .sec-table tbody, .sec-table tr, .sec-table th, .sec-table td { display: block; }
+.sec-table thead { position: absolute; left: -9999px; }
+.sec-table tr { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; }
+.sec-table th[scope="row"] { font-size: 1.05rem; color: var(--accent-2); padding-bottom: .5rem; text-align: left; }
+.sec-table td { padding: .4rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.sec-table td::before { content: attr(data-label); display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .15rem; }
+
 /* Badges */
 .badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
 .badge {
@@ -207,6 +221,17 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .subhead { margin-left: 0; }
   .actions { justify-content: flex-start; }
   .cards.three { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 900px) {
+  .sec-table { display: table; width: 100%; border-collapse: separate; border-spacing: 0; font-size: .92rem; }
+  .sec-table thead { display: table-header-group; position: static; }
+  .sec-table tbody { display: table-row-group; }
+  .sec-table tr { display: table-row; background: none; border: 0; padding: 0; margin: 0; }
+  .sec-table th, .sec-table td { display: table-cell; vertical-align: top; padding: .8rem .75rem; border-top: 1px solid var(--line); text-align: left; }
+  .sec-table thead th { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-top: 0; border-bottom: 2px solid var(--accent); }
+  .sec-table th[scope="row"] { font-size: .92rem; padding-bottom: .8rem; }
+  .sec-table td::before { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

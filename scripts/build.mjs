@@ -20,6 +20,7 @@ const content = {
   skills: await load('skills'),
   projects: await load('projects'),
   certifications: await load('certifications'),
+  security: await load('security'),
 };
 
 // Requirement 2.4 / 3.7: no placeholders may ship.
@@ -33,6 +34,14 @@ const content = {
 // Every skill must be a plain string (an unquoted "a: b" in YAML becomes an object).
 for (const [cat, items] of Object.entries(content.skills)) {
   items.forEach((s, i) => { if (typeof s !== 'string') errors.push(`skills.${cat}[${i}] is not a string (quote it if it contains a colon)`); });
+}
+
+// Requirement 7: every evidence path must exist in the repository.
+for (const row of content.security.rows) {
+  if (!(await exists(`${ROOT}${row.evidence_path}`))) errors.push(`security evidence_path not found: ${row.evidence_path}`);
+}
+for (const proj of content.projects) {
+  if (proj.diagram && !(await exists(`${ROOT}assets/img/${proj.diagram.file}`))) errors.push(`Missing diagram image: ${proj.diagram.file}`);
 }
 
 // Requirement 5: badge images must exist; expiry warnings.
