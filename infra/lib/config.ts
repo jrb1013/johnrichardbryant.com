@@ -11,3 +11,7 @@ export const LAMBDA_ROLE_NAME = 'JRB.comDynamoTable';
 export const CERT_ARN = `arn:aws:acm:us-east-1:${ACCOUNT}:certificate/3b3736d3-bc00-42d9-975c-ed603d1911db`;
 export const SITE_DOMAIN = 'john-richard-bryant.com';
 export const COUNTER_URL_ORIGIN = 'https://x2ruqjghmu5obv7qfxxijpigvu0eobkw.lambda-url.us-east-1.on.aws';
+// Reserved concurrency for the view counter. The account's Lambda concurrency limit is 10 and Lambda
+// needs 10 left unreserved, so this stays unset until AWS raises the limit. Then set it to 5.
+export const RESERVED_CONCURRENCY: number | undefined = undefined;
+export const COUNTER_URL_HOST = 'x2ruqjghmu5obv7qfxxijpigvu0eobkw.lambda-url.us-east-1.on.aws';
