@@ -2,9 +2,10 @@ import { CfnDeletionPolicy, Stack, StackProps } from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as s3 from 'aws-cdk-lib/aws-s3';
+import { NagSuppressions } from 'cdk-nag';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import { Construct } from 'constructs';
-import { ACCOUNT, CERT_ARN, COUNTER_URL_HOST, FUNCTION_NAME, SITE_BUCKET, SITE_DOMAIN } from './config';
+import { ACCOUNT, CERT_ARN, COUNTER_URL_HOST, FUNCTION_NAME, LOG_BUCKET, SITE_BUCKET, SITE_DOMAIN } from './config';
 
 const API_ORIGIN = 'view-counter-function-url';
 const CACHING_DISABLED = '4135ea2d-6df8-44a3-9df3-4b5a84be39ad'; // Managed-CachingDisabled
@@ -68,6 +69,7 @@ export class EdgeStack extends Stack {
         enabled: true,
         aliases: [SITE_DOMAIN],
         httpVersion: 'http2',
+        logging: { bucket: `${LOG_BUCKET}.s3.amazonaws.com`, prefix: 'cloudfront/', includeCookies: false },
         ipv6Enabled: true,
         priceClass: 'PriceClass_All',
         defaultRootObject: 'index.html',
@@ -120,6 +122,10 @@ export class EdgeStack extends Stack {
       },
     });
     dist.overrideLogicalId('Distribution');
+    NagSuppressions.addResourceSuppressions(dist, [
+      { id: 'AwsSolutions-CFR1', reason: 'A personal site meant to be readable worldwide, so no geo restriction.' },
+      { id: 'AwsSolutions-CFR2', reason: 'Owner decision: no AWS WAF. Protection comes from a static origin, OAC, Shield Standard, strict response headers and API cost controls (see docs/runbook.md).' },
+    ]);
 
 
 

@@ -3,6 +3,7 @@ import { CfnDeletionPolicy, Stack, StackProps, Duration } from 'aws-cdk-lib';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
+import { NagSuppressions } from 'cdk-nag';
 import { Construct } from 'constructs';
 import { ACCOUNT, FUNCTION_NAME, LAMBDA_ROLE_NAME, REGION, RESERVED_CONCURRENCY, TABLE_NAME } from './config';
 
@@ -20,6 +21,7 @@ export class ApiStack extends Stack {
       keySchema: [{ attributeName: 'id', keyType: 'HASH' }],
       attributeDefinitions: [{ attributeName: 'id', attributeType: 'S' }],
       billingMode: 'PAY_PER_REQUEST',
+      pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
     });
     table.overrideLogicalId('CounterTable');
     retain(table);
@@ -53,6 +55,9 @@ export class ApiStack extends Stack {
       }],
     });
     role.overrideLogicalId('CounterRole');
+    NagSuppressions.addResourceSuppressions(role, [
+      { id: 'AwsSolutions-IAM5', appliesTo: [`Resource::arn:aws:logs:${REGION}:${ACCOUNT}:log-group:/aws/lambda/${FUNCTION_NAME}:*`], reason: 'The wildcard is only the log-stream suffix of the function\'s own log group.' },
+    ]);
     retain(role);
 
     const code = lambda.Code.fromAsset(path.join(__dirname, '..', '..', 'lambda', 'view-counter'), {
@@ -74,8 +79,11 @@ export class ApiStack extends Stack {
       },
     });
     fn.overrideLogicalId('CounterFunction');
+    NagSuppressions.addResourceSuppressions(fn, [
+      { id: 'AwsSolutions-L1', reason: "python3.13 is a currently supported Lambda runtime (supported into 2029). cdk-nag's runtime table lags the newest release. Revisit when moving to a newer runtime." },
+    ]);
     retain(fn);
-    fn.addDependency(role);
+    fn.addResourceDependency(role);
 
     const url = new lambda.CfnUrl(this, 'CounterUrl', {
       targetFunctionArn: fn.attrArn,

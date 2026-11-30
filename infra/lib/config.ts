@@ -14,3 +14,5 @@ export const SITE_DOMAIN = 'john-richard-bryant.com';
 // needs 10 left unreserved, so this stays unset until AWS raises the limit. Then set it to 5.
 export const RESERVED_CONCURRENCY: number | undefined = undefined;
 export const COUNTER_URL_HOST = 'x2ruqjghmu5obv7qfxxijpigvu0eobkw.lambda-url.us-east-1.on.aws';
+export const LOG_BUCKET = `jrb-site-logs-${ACCOUNT}-${REGION}`;
+export const MONTHLY_BUDGET_USD = 5;
