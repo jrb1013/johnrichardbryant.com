@@ -43,15 +43,15 @@ jobs:
           set -euo pipefail
           # Content-hashed CSS and JS: cache for a year.
           for d in css js; do
-            aws s3 sync "dist/assets/$d" "s3://$BUCKET/assets/$d" --delete --acl public-read \
+            aws s3 sync "dist/assets/$d" "s3://$BUCKET/assets/$d" --delete \
               --cache-control "public,max-age=31536000,immutable"
           done
           # Everything else except HTML: cache for a day.
-          aws s3 sync dist "s3://$BUCKET" --delete --acl public-read \
+          aws s3 sync dist "s3://$BUCKET" --delete \
             --exclude "*.html" --exclude "assets/css/*" --exclude "assets/js/*" \
             --cache-control "public,max-age=86400"
           # HTML last, always revalidated, so a new page never points at missing assets.
-          aws s3 sync dist "s3://$BUCKET" --acl public-read \
+          aws s3 sync dist "s3://$BUCKET" \
             --exclude "*" --include "*.html" --cache-control "no-cache"
 
       - name: Invalidate changed HTML paths

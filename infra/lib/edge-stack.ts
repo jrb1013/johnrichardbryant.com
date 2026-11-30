@@ -1,0 +1,112 @@
+import { CfnDeletionPolicy, Stack, StackProps } from 'aws-cdk-lib';
+import * as iam from 'aws-cdk-lib/aws-iam';
+import * as s3 from 'aws-cdk-lib/aws-s3';
+import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
+import { Construct } from 'constructs';
+import { ACCOUNT, CERT_ARN, COUNTER_URL_ORIGIN, SITE_BUCKET, SITE_DOMAIN } from './config';
+
+const S3_ORIGIN = `${SITE_BUCKET}.s3.us-east-1.amazonaws.com`;
+
+/** The CloudFront distribution, modeled as it exists today and imported. */
+export class EdgeStack extends Stack {
+  constructor(scope: Construct, id: string, props?: StackProps) {
+    super(scope, id, props);
+
+    const oac = new cloudfront.CfnOriginAccessControl(this, 'SiteOac', {
+      originAccessControlConfig: {
+        name: 'john-richard-bryant.com-s3-oac',
+        description: 'CloudFront access to the site bucket',
+        originAccessControlOriginType: 's3',
+        signingBehavior: 'always',
+        signingProtocol: 'sigv4',
+      },
+    });
+    oac.overrideLogicalId('SiteOac');
+
+    // Security headers on every response. connect-src also lists the counter's Lambda URL until
+    // the API moves to same-origin /api/views, then that host is removed.
+    const csp = [
+      "default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:",
+      `connect-src 'self' ${COUNTER_URL_ORIGIN}`, "font-src 'self'", "frame-ancestors 'none'",
+      "base-uri 'self'", "form-action 'self'", "object-src 'none'", 'upgrade-insecure-requests',
+    ].join('; ');
+    const headers = new cloudfront.CfnResponseHeadersPolicy(this, 'SiteHeaders', {
+      responseHeadersPolicyConfig: {
+        name: 'john-richard-bryant-com-security-headers',
+        comment: 'HSTS, CSP, nosniff, frame deny, referrer and permissions policy',
+        securityHeadersConfig: {
+          strictTransportSecurity: { accessControlMaxAgeSec: 63072000, includeSubdomains: true, preload: true, override: true },
+          contentSecurityPolicy: { contentSecurityPolicy: csp, override: true },
+          contentTypeOptions: { override: true },
+          frameOptions: { frameOption: 'DENY', override: true },
+          referrerPolicy: { referrerPolicy: 'strict-origin-when-cross-origin', override: true },
+        },
+        customHeadersConfig: {
+          items: [{ header: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()', override: true }],
+        },
+      },
+    });
+    headers.overrideLogicalId('SiteHeaders');
+
+    const dist = new cloudfront.CfnDistribution(this, 'Distribution', {
+      distributionConfig: {
+        enabled: true,
+        aliases: [SITE_DOMAIN],
+        httpVersion: 'http2',
+        ipv6Enabled: true,
+        priceClass: 'PriceClass_All',
+        defaultRootObject: 'index.html',
+        origins: [{
+          id: S3_ORIGIN,
+          domainName: S3_ORIGIN,
+          originAccessControlId: oac.attrId,
+          s3OriginConfig: { originAccessIdentity: '' },
+        }],
+        customErrorResponses: [
+          { errorCode: 403, responseCode: 404, responsePagePath: '/404.html', errorCachingMinTtl: 60 },
+          { errorCode: 404, responseCode: 404, responsePagePath: '/404.html', errorCachingMinTtl: 60 },
+        ],
+        defaultCacheBehavior: {
+          targetOriginId: S3_ORIGIN,
+          responseHeadersPolicyId: headers.attrId,
+          viewerProtocolPolicy: 'redirect-to-https',
+          allowedMethods: ['GET', 'HEAD'],
+          cachedMethods: ['GET', 'HEAD'],
+          compress: true,
+          cachePolicyId: '658327ea-f89d-4fab-a63d-7e88639e58f6', // Managed-CachingOptimized
+        },
+        viewerCertificate: {
+          acmCertificateArn: CERT_ARN,
+          sslSupportMethod: 'sni-only',
+          minimumProtocolVersion: 'TLSv1.2_2021',
+        },
+        restrictions: { geoRestriction: { restrictionType: 'none' } },
+      },
+    });
+    dist.overrideLogicalId('Distribution');
+
+
+
+    const distributionArn = `arn:aws:cloudfront::${ACCOUNT}:distribution/${dist.ref}`;
+    const policy = new s3.CfnBucketPolicy(this, 'SiteBucketPolicy', {
+      bucket: SITE_BUCKET,
+      policyDocument: new iam.PolicyDocument({
+        statements: [
+          new iam.PolicyStatement({
+            sid: 'AllowCloudFrontRead',
+            effect: iam.Effect.ALLOW,
+            principals: [new iam.ServicePrincipal('cloudfront.amazonaws.com')],
+            actions: ['s3:GetObject'],
+            resources: [`arn:aws:s3:::${SITE_BUCKET}/*`],
+            conditions: { StringEquals: { 'AWS:SourceArn': distributionArn } },
+          }),
+        ],
+      }),
+    });
+    policy.overrideLogicalId('SiteBucketPolicy');
+    policy.cfnOptions.deletionPolicy = CfnDeletionPolicy.RETAIN;
+    policy.cfnOptions.updateReplacePolicy = CfnDeletionPolicy.RETAIN;
+    dist.cfnOptions.deletionPolicy = CfnDeletionPolicy.RETAIN;
+    dist.cfnOptions.updateReplacePolicy = CfnDeletionPolicy.RETAIN;
+  }
+}
